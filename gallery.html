@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KaliAura '25 | Gallery</title>
+    
+    <!-- Fonts: Poppins for all text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Icon for the camera -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        /* --- VARIABLES & THEME --- */
+        :root {
+            --bg: #030303;
+            --text: #ffffff;
+            --text-muted: #ffffff80;
+            
+            --aura-1: #7c3aed; /* Violet */
+            --aura-2: #db2777; /* Magenta */
+            --aura-3: #06b6d4; /* Cyan */
+            
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-hover: rgba(255, 255, 255, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, .logo { font-family: 'Poppins', sans-serif; }
+
+        /* --- BACKGROUND ORB --- */
+        .aura-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.15), transparent 50%);
+            opacity: 0.6;
+            filter: blur(60px);
+            pointer-events: none;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+        }
+        .orb-1 { width: 400px; height: 400px; background: var(--aura-1); top: -10%; left: -10%; }
+        .orb-2 { width: 300px; height: 300px; background: var(--aura-2); bottom: 10%; right: -5%; }
+
+        /* --- NAVBAR --- (Copied from main page) */
+        .navbar {
+            position: sticky;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1000px;
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 12px 30px;
+            border-radius: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            margin-bottom: 50px;
+        }
+
+        .logo { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.5px; }
+        .nav-menu { display: flex; gap: 5px; }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 20px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link:hover:not(.active) { color: #fff; }
+
+        /* --- GALLERY CONTENT --- */
+        main {
+            padding-top: 50px;
+            padding-bottom: 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .gallery-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .gallery-header h2 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+        }
+
+        .camera-icon {
+            color: var(--aura-3);
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+        }
+
+        /* Filters */
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 40px;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            background: var(--aura-1);
+            color: var(--text);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(90deg, var(--aura-1), var(--aura-2));
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        /* Image Grid (Masonry/Responsive Grid) */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .gallery-item {
+            overflow: hidden;
+            border-radius: 12px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            position: relative;
+            cursor: pointer;
+            transform: scale(1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 250px; /* Fixed height for uniformity in this example */
+            object-fit: cover;
+            display: block;
+            transition: opacity 0.3s;
+        }
+
+        /* Overlay for hover effect */
+        .item-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .gallery-item:hover .item-overlay {
+            opacity: 1;
+        }
+
+        .item-overlay p {
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text);
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border-radius: 8px;
+        }
+        
+        /* Hidden items */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 80px 20px 40px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 50px;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .navbar {
+                width: 95%;
+                padding: 10px 15px;
+            }
+            .nav-menu {
+                gap: 2px;
+            }
+            .nav-link {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+            .image-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. ANIMATED BACKGROUND -->
+    <div class="aura-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <!-- 2. NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">KALI AURA</div>
+        <div class="nav-menu">
+            <a href="https://kaliaura.github.io/" class="nav-link">Home</a>
+            <a href="https://kaliaura.github.io" class="nav-link">About</a>
+            <a href="https://kaliaura.github.io/results" class="nav-link">Results</a>
+            <a href="https://kaliaura.github.io/teams" class="nav-link active">Teams</a>
+            <a href="https://kaliaura.github.io/gallery" class="nav-link">Gallery</a>
+        </div>
+    </nav>
+
+    <!-- 3. MAIN CONTENT -->
+    <main>
+        
+        <div class="gallery-header">
+            <i class="fas fa-camera-retro camera-icon"></i>
+            <h2>Event Gallery</h2>
+        </div>
+        
+        <!-- Category Filters -->
+        <div class="filter-container">
+            <button class="filter-btn active" data-filter="all">All Moments</button>
+            <button class="filter-btn" data-filter="performance">Performance</button>
+            <button class="filter-btn" data-filter="sports">Sports</button>
+            <button class="filter-btn" data-filter="art">Art & Exhibition</button>
+            <button class="filter-btn" data-filter="closing">Closing Ceremony</button>
+        </div>
+
+        <!-- Image Grid -->
+        <div class="image-grid" id="imageGrid">
+            
+            <!-- Mock Gallery Items -->
+            
+            <div class="gallery-item" data-category="performance">
+                <img src="https://placehold.co/500x300/db2777/ffffff?text=Stage+Act+1" alt="Performance Act" class="gallery-image">
+                <div class="item-overlay"><p>Performance</p></div>
+            </div>
+
+            <div class="gallery-item" data-category="sports">
+                <img src="https://placehold.co/500x250/7c3aed/ffffff?text=Football+Final" alt="Sports Match" class="gallery-image">
+                <div class="item-overlay"><p>Sports</p></div>
+            </div>
+            
+            <div class="gallery-item" data-category="art">
+                <img src="https://placehold.co/500x350/06b6d4/ffffff?text=Calligraphy+Winner" alt="Art Competition" class="gallery-image">
+                <div class="item-overlay"><p>Art & Exhibition</p></div>
+            </div>
+            
+            <div class="gallery-item" data-category="performance">
+                <img src="https://placehold.co/500x280/f97316/ffffff?text=Band+Night+Crowd" alt="Band Night Crowd" class="gallery-image">
+                <div class="item-overlay"><p>Performance</p></div>
+            </div>
+            
+            <div class="gallery-item" data-category="closing">
+                <img src="https://placehold.co/500x320/000000/ffffff?text=Prize+Distribution" alt="Closing Ceremony" class="gallery-image">
+                <div class="item-overlay"><p>Closing Ceremony</p></div>
+            </div>
+
+            <div class="gallery-item" data-category="art">
+                <img src="https://placehold.co/500x270/10b981/ffffff?text=Sketching+Event" alt="Art Sketching Event" class="gallery-image">
+                <div class="item-overlay"><p>Art & Exhibition</p></div>
+            </div>
+            
+            <div class="gallery-item" data-category="sports">
+                <img src="https://placehold.co/500x300/ef4444/ffffff?text=Tug+of+War" alt="Tug of War" class="gallery-image">
+                <div class="item-overlay"><p>Sports</p></div>
+            </div>
+            
+            <div class="gallery-item" data-category="performance">
+                <img src="https://placehold.co/500x340/3b82f6/ffffff?text=Classical+Dance" alt="Classical Dance" class="gallery-image">
+                <div class="item-overlay"><p>Performance</p></div>
+            </div>
+            
+            <div class="gallery-item" data-category="closing">
+                <img src="https://placehold.co/500x260/a855f7/ffffff?text=Fireworks" alt="Fireworks at Night" class="gallery-image">
+                <div class="item-overlay"><p>Closing Ceremony</p></div>
+            </div>
+            
+        </div>
+        
+    </main>
+    
+    <!-- Footer -->
+    <footer>
+        <p>© 2025 KaliAura Fest Committee. All Rights Reserved.</p>
+    </footer>
+
+    <!-- JavaScript for Filtering Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const galleryItems = document.querySelectorAll('.gallery-item');
+
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const filter = button.getAttribute('data-filter');
+
+                    // 1. Update active state of buttons
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    // 2. Filter gallery items
+                    galleryItems.forEach(item => {
+                        const category = item.getAttribute('data-category');
+                        
+                        if (filter === 'all' || category === filter) {
+                            item.classList.remove('hidden');
+                        } else {
+                            item.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
